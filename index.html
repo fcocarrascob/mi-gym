@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi Gym</title>
+  <meta name="theme-color" content="#121212">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mi Gym">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app"></main>
+
+  <div id="rest" class="rest" hidden>
+    <div class="rest-progress"><div class="rest-fill"></div></div>
+    <div class="rest-row">
+      <button class="rest-btn" data-rest="-15" aria-label="Restar 15 segundos">−15</button>
+      <div class="rest-label"><span class="rest-title">Descanso</span><span class="rest-time">0:00</span></div>
+      <button class="rest-btn" data-rest="15" aria-label="Sumar 15 segundos">+15</button>
+      <button class="rest-btn skip" data-rest="skip">Saltar</button>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button data-view="train" class="tab"><span class="tab-ico" aria-hidden="true">🏋️</span>Entrenar</button>
+    <button data-view="history" class="tab"><span class="tab-ico" aria-hidden="true">📅</span>Historial</button>
+    <button data-view="progress" class="tab"><span class="tab-ico" aria-hidden="true">📈</span>Progreso</button>
+    <button data-view="settings" class="tab"><span class="tab-ico" aria-hidden="true">⚙️</span>Ajustes</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
