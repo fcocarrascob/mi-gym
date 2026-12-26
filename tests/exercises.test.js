@@ -5,7 +5,7 @@ const load = require('./load.js');
 
 const { TYPES, CATALOG, withExercises, fmtSets, METRICS, volumeOf, summaryOf } = load(
   ['workouts.js', 'exercises.js'],
-  '({ TYPES, CATALOG, withExercises, fmtSets, METRICS, volumeOf, summaryOf })');
+  'Ex');
 
 const ids = () => { let n = 0; return () => `n${++n}`; };
 const byName = (db, name) => db.exercises.filter(e => e.name === name);

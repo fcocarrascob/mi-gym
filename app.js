@@ -2,12 +2,14 @@
 
 // Si una actualización quedó a medias y falta un archivo, no se sigue: abrir la app
 // como vacía haría que el próximo guardado borrara el historial.
-if (typeof withRoutines !== 'function' || typeof withExercises !== 'function' || typeof guideFor !== 'function') {
+if (typeof withRoutines !== 'function' || typeof Ex !== 'object' || typeof guideFor !== 'function') {
   document.getElementById('app').textContent =
     'Actualización incompleta. Tus datos siguen guardados: conéctate a internet y vuelve a abrir la app.';
   navigator.serviceWorker?.register('sw.js').catch(() => {});
   throw new Error('Actualización incompleta: falta workouts.js, exercises.js o guides.js');
 }
+
+const { TYPES, CATEGORIES, withExercises, fmt, fmtSets, METRICS, volumeOf, summaryOf } = Ex;
 
 /* =========================================================
    Datos: todo vive en localStorage, en el propio teléfono.
@@ -577,7 +579,7 @@ function viewProgress() {
 
   const type = typeOf(ui.progressEx);
   const metrics = METRICS[type];
-  if (!Object.hasOwn(metrics, ui.metric)) ui.metric = Object.keys(metrics)[0];
+  if (!Object.keys(metrics).includes(ui.metric)) ui.metric = Object.keys(metrics)[0];
   const m = metrics[ui.metric];
   const pts = seriesFor(ui.progressEx, m);
   const best = Math.max(...pts.map(p => p.value));

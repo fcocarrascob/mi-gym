@@ -64,3 +64,14 @@ test('el eje de repeticiones y segundos usa enteros y no baja de cero', () => {
   assert.equal(ticks('niceTicks(0, 0, 1)')[0], 0);
   assert.ok(ticks('niceTicks(80, 81)').some(v => !Number.isInteger(v)));
 });
+
+test('exercises.js no choca con el app.js publicado antes de que existiera', () => {
+  // Una actualización a medias puede juntarlos; ese app.js declara estos nombres.
+  assert.doesNotThrow(() => load(['workouts.js', 'exercises.js', 'guides.js'],
+    'const nf = 1, fmt = 1, fmtSets = 1, e1rm = 1, volumeOf = 1, METRICS = 1;'));
+});
+
+test('index.html explica qué hacer si la app no llega a arrancar', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /<main id="app">[\s\S]*datos siguen guardados[\s\S]*<\/main>/);
+});

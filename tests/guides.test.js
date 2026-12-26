@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const load = require('./load.js');
 
-const { GUIDES, guideFor, CATALOG } = load(['workouts.js', 'exercises.js', 'guides.js'], '({ GUIDES, guideFor, CATALOG })');
+const { GUIDES, guideFor, CATALOG } = load(['workouts.js', 'exercises.js', 'guides.js'], '({ GUIDES, guideFor, CATALOG: Ex.CATALOG })');
 
 test('guideFor busca por nombre sin importar tildes ni mayúsculas', () => {
   assert.equal(guideFor(' SENTADILLA ').name, 'Sentadilla');
