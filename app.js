@@ -140,6 +140,27 @@ function openNameSheet(title, initial, onSave) {
   input.focus();
 }
 
+// Ficha con esquema y pasos. Los ejercicios propios no tienen guía.
+function guideButton(ex) {
+  if (!ex || !guideFor(ex.name)) return null;
+  return h('button', { class: 'icon-btn guide-btn', 'aria-label': `Cómo se hace: ${ex.name}`, onclick: () => openGuide(ex) }, 'ⓘ');
+}
+
+function openGuide(ex) {
+  const g = guideFor(ex.name);
+  const close = openSheet([
+    h('div', { class: 'ex-head' },
+      h('h2', {}, ex.name),
+      h('button', { class: 'icon-btn guide-btn', 'aria-label': 'Cerrar', onclick: () => close() }, '✕')),
+    h('div', { class: 'guide' },
+      h('div', { class: 'poses' }, g.poses.map((p, i) =>
+        h('figure', {}, drawPose(p), h('figcaption', {}, `${i + 1}. ${p.label}`)))),
+      h('p', { class: 'muted' }, `Músculos: ${g.muscles.join(', ')}`),
+      h('ol', {}, g.steps.map(t => h('li', {}, t))),
+      h('p', { class: 'mistake' }, h('b', {}, 'Error común: '), g.mistake)),
+  ]);
+}
+
 /* =========================================================
    Render
    ========================================================= */
@@ -280,6 +301,7 @@ function exerciseCard(sess, entry) {
   return h('div', { class: 'card' },
     h('div', { class: 'ex-head' },
       h('h3', {}, name),
+      guideButton(ex),
       h('button', {
         class: 'icon-btn', 'aria-label': `Quitar ${name}`,
         onclick: () => confirmDialog(`¿Quitar ${name} del entrenamiento?`, 'Quitar', () => {
@@ -363,7 +385,8 @@ function openPicker(sess) {
       onclick: () => { const ex = { id: uid(), name: q }; db.exercises.push(ex); add(ex); },
     }, `+ Crear «${q}»`) : null;
     list.replaceChildren(
-      ...[create, ...matches.map(ex => h('button', { class: 'pick-item', onclick: () => add(ex) }, ex.name))].filter(Boolean));
+      ...[create, ...matches.map(ex => h('div', { class: 'pick-row' },
+        h('button', { class: 'pick-item', onclick: () => add(ex) }, ex.name), guideButton(ex)))].filter(Boolean));
   }
   search.addEventListener('input', fill);
   fill();
