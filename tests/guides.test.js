@@ -9,6 +9,14 @@ test('guideFor busca por nombre sin importar tildes ni mayúsculas', () => {
   assert.equal(guideFor(' SENTADILLA ').name, 'Sentadilla');
 });
 
+test('los 12 ejercicios de fábrica tienen guía', () => {
+  const names = ['Press banca', 'Sentadilla', 'Peso muerto', 'Press militar', 'Remo con barra',
+    'Dominadas', 'Jalón al pecho', 'Prensa', 'Hip thrust', 'Curl de bíceps',
+    'Extensión de tríceps', 'Elevaciones laterales'];
+  assert.deepEqual(names.filter(n => !guideFor(n)), []);
+  assert.equal(GUIDES.length, 12);
+});
+
 test('un ejercicio propio no tiene guía', () => {
   assert.equal(guideFor('Mi ejercicio'), null);
 });
@@ -23,7 +31,11 @@ for (const g of GUIDES) {
   test(`${g.name}: posturas dentro del lienzo`, () => {
     for (const p of g.poses) {
       assert.ok(p.label);
-      for (const [x, y] of Object.values(p.joints)) assert.ok(x >= 0 && x <= 200 && y >= 0 && y <= 200);
+      const k = p.scale ?? 1;
+      for (const [x, y] of Object.values(p.joints)) {
+        const px = 100 + (x - 100) * k, py = 187 + (y - 187) * k;
+        assert.ok(px >= 0 && px <= 200 && py >= 0 && py <= 200, `${p.label}: ${px},${py}`);
+      }
     }
   });
 
