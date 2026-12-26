@@ -3,18 +3,15 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const load = require('./load.js');
 
-const { GUIDES, guideFor } = load(['workouts.js', 'guides.js'], '({ GUIDES, guideFor })');
+const { GUIDES, guideFor, CATALOG } = load(['workouts.js', 'exercises.js', 'guides.js'], '({ GUIDES, guideFor, CATALOG })');
 
 test('guideFor busca por nombre sin importar tildes ni mayúsculas', () => {
   assert.equal(guideFor(' SENTADILLA ').name, 'Sentadilla');
 });
 
-test('los 12 ejercicios de fábrica tienen guía', () => {
-  const names = ['Press banca', 'Sentadilla', 'Peso muerto', 'Press militar', 'Remo con barra',
-    'Dominadas', 'Jalón al pecho', 'Prensa', 'Hip thrust', 'Curl de bíceps',
-    'Extensión de tríceps', 'Elevaciones laterales'];
-  assert.deepEqual(names.filter(n => !guideFor(n)), []);
-  assert.equal(GUIDES.length, 12);
+test('los 20 ejercicios de fábrica tienen guía', () => {
+  assert.deepEqual(Array.from(CATALOG, ([name]) => name).filter(n => !guideFor(n)), []);
+  assert.equal(GUIDES.length, 20);
 });
 
 test('un ejercicio propio no tiene guía', () => {

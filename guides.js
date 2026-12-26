@@ -446,6 +446,273 @@ const GUIDES = [
       },
     ],
   },
+  {
+    name: 'Flexiones',
+    muscles: ['Pectorales', 'Tríceps', 'Hombros', 'Abdomen'],
+    steps: [
+      'Apoya las manos un poco más anchas que los hombros y estira las piernas.',
+      'Aprieta abdomen y glúteos: el cuerpo forma una línea recta de la cabeza a los talones.',
+      'Baja hasta que el pecho quede cerca del suelo, con los codos a unos 45° del tronco.',
+      'Empuja el suelo hasta estirar los brazos.',
+    ],
+    mistake: 'Dejar caer la cadera. Si aún no te salen, apoya las rodillas o las manos en un banco.',
+    poses: [
+      {
+        label: 'Arriba', view: 'side',
+        joints: {
+          head: [31, 113], neck: [43, 121], shoulder: [54, 126], elbow: [58, 155], hand: [52, 182],
+          hip: [98, 140], knee: [137, 155], ankle: [176, 165], toe: [172, 182],
+        },
+        gear: [
+        ],
+      },
+      {
+        label: 'Abajo', view: 'side',
+        joints: {
+          head: [27, 154], neck: [39, 158], shoulder: [50, 160], elbow: [74, 151], hand: [52, 182],
+          hip: [96, 163], knee: [137, 171], ankle: [177, 167], toe: [173, 182],
+        },
+        gear: [
+        ],
+        arrow: [[130, 80], [130, 125]],
+      },
+    ],
+  },
+  {
+    name: 'Fondos en paralelas',
+    muscles: ['Pectorales', 'Tríceps', 'Hombros'],
+    steps: [
+      'Sube con los brazos estirados y los hombros lejos de las orejas.',
+      'Inclina apenas el tronco hacia adelante y dobla las rodillas.',
+      'Baja controlado hasta que los codos queden cerca de los 90°.',
+      'Empuja hasta estirar los brazos, sin balancearte.',
+    ],
+    mistake: 'Bajar de más o encoger los hombros. Si sientes molestia en el hombro, acorta el recorrido.',
+    poses: [
+      {
+        label: 'Arriba', view: 'side',
+        joints: {
+          head: [106, 18], neck: [102, 35], shoulder: [100, 41], elbow: [93, 69], hand: [100, 96],
+          hip: [95, 87], knee: [103, 128], ankle: [66, 144], toe: [50, 151],
+        },
+        gear: [
+          { type: 'frame', points: [[58, 187], [58, 100]] },
+          { type: 'frame', points: [[142, 187], [142, 100]] },
+          { type: 'bar', points: [[46, 98], [154, 98]] },
+        ],
+      },
+      {
+        label: 'Abajo', view: 'side',
+        joints: {
+          head: [123, 53], neck: [114, 69], shoulder: [110, 74], elbow: [82, 80], hand: [100, 96],
+          hip: [94, 117], knee: [102, 158], ankle: [65, 173], toe: [49, 179],
+        },
+        gear: [
+          { type: 'frame', points: [[58, 187], [58, 100]] },
+          { type: 'frame', points: [[142, 187], [142, 100]] },
+          { type: 'bar', points: [[46, 98], [154, 98]] },
+        ],
+        arrow: [[172, 45], [172, 90]],
+      },
+    ],
+  },
+  {
+    name: 'Sentadilla sin peso',
+    muscles: ['Cuádriceps', 'Glúteos'],
+    steps: [
+      'Párate con los pies al ancho de los hombros y las puntas un poco hacia afuera.',
+      'Baja llevando la cadera atrás, como si te sentaras. Estira los brazos adelante para equilibrarte.',
+      'Llega hasta que los muslos queden cerca de la horizontal, con los talones apoyados.',
+      'Sube empujando el suelo con todo el pie.',
+    ],
+    mistake: 'Despegar los talones o juntar las rodillas al subir.',
+    poses: [
+      {
+        label: 'Inicio', view: 'side',
+        joints: {
+          head: [107, 27], neck: [103, 44], shoulder: [102, 50], elbow: [99, 79], hand: [106, 106],
+          hip: [97, 96], knee: [97, 138], ankle: [95, 178], toe: [115, 181],
+        },
+        gear: [
+        ],
+      },
+      {
+        label: 'Abajo', view: 'side',
+        joints: {
+          head: [118, 81], neck: [109, 97], shoulder: [106, 103], elbow: [135, 105], hand: [162, 98],
+          hip: [83, 143], knee: [124, 150], ankle: [95, 178], toe: [115, 181],
+        },
+        gear: [
+        ],
+        arrow: [[160, 25], [160, 72]],
+      },
+    ],
+  },
+  {
+    name: 'Zancadas',
+    muscles: ['Cuádriceps', 'Glúteos'],
+    steps: [
+      'De pie, con los pies al ancho de la cadera y el tronco derecho.',
+      'Da un paso largo hacia adelante.',
+      'Baja hasta que la rodilla de atrás quede cerca del suelo y la de adelante sobre el pie.',
+      'Empuja con el pie de adelante para volver, y cambia de pierna.',
+    ],
+    mistake: 'Dar un paso muy corto o dejar que la rodilla de adelante se vaya hacia adentro.',
+    poses: [
+      {
+        label: 'De pie', view: 'side',
+        joints: {
+          head: [102, 27], neck: [99, 45], shoulder: [98, 51], elbow: [95, 80], hand: [102, 107],
+          hip: [97, 97], knee: [102, 139], ankle: [95, 178], toe: [115, 181],
+        },
+        gear: [
+        ],
+      },
+      {
+        label: 'Abajo', view: 'side',
+        joints: {
+          head: [100, 59], neck: [97, 77], shoulder: [96, 83], elbow: [92, 112], hand: [98, 139],
+          hip: [95, 129], knee: [136, 137], ankle: [135, 177], toe: [155, 180],
+          kneeFar: [86, 170], ankleFar: [47, 164], toeFar: [42, 181],
+        },
+        gear: [
+        ],
+        arrow: [[172, 60], [172, 108]],
+      },
+    ],
+  },
+  {
+    name: 'Plancha',
+    muscles: ['Abdomen', 'Hombros', 'Glúteos'],
+    steps: [
+      'Apoya los antebrazos en el suelo, con los codos justo bajo los hombros.',
+      'Estira las piernas y sube la cadera hasta alinear cabeza, cadera y talones.',
+      'Aprieta abdomen y glúteos, y respira sin aguantar el aire.',
+      'Mantén la posición y para cuando la cadera empiece a caer.',
+    ],
+    mistake: 'Hundir la zona lumbar o subir demasiado la cadera.',
+    poses: [
+      {
+        label: 'Rodillas apoyadas', view: 'side',
+        joints: {
+          head: [31, 136], neck: [43, 142], shoulder: [54, 146], elbow: [54, 176], hand: [27, 180],
+          hip: [97, 161], knee: [135, 179], ankle: [174, 172], toe: [172, 183],
+        },
+        gear: [
+        ],
+      },
+      {
+        label: 'Mantén la línea', view: 'side',
+        joints: {
+          head: [31, 138], neck: [43, 144], shoulder: [54, 146], elbow: [54, 176], hand: [27, 180],
+          hip: [99, 154], knee: [140, 163], ankle: [180, 164], toe: [176, 182],
+        },
+        gear: [
+        ],
+        arrow: [[118, 128], [118, 88]],
+      },
+    ],
+  },
+  {
+    name: 'Puente de glúteos',
+    muscles: ['Glúteos', 'Isquiotibiales'],
+    steps: [
+      'Acuéstate boca arriba, con las rodillas dobladas y los pies al ancho de la cadera.',
+      'Aprieta el abdomen y empuja el suelo con los talones.',
+      'Sube la cadera hasta alinear hombros, cadera y rodillas.',
+      'Aprieta los glúteos un segundo y baja controlado.',
+    ],
+    mistake: 'Arquear la zona lumbar en vez de apretar los glúteos.',
+    poses: [
+      {
+        label: 'Cadera abajo', view: 'side',
+        joints: {
+          head: [24, 171], neck: [38, 172], shoulder: [50, 172], elbow: [76, 186], hand: [103, 180],
+          hip: [96, 173], knee: [124, 141], ankle: [140, 178], toe: [160, 181],
+        },
+        gear: [
+        ],
+      },
+      {
+        label: 'Cadera arriba', view: 'side',
+        joints: {
+          head: [24, 172], neck: [38, 173], shoulder: [50, 172], elbow: [76, 186], hand: [103, 180],
+          hip: [92, 153], knee: [132, 139], ankle: [140, 178], toe: [160, 181],
+        },
+        gear: [
+        ],
+        arrow: [[172, 165], [172, 120]],
+      },
+    ],
+  },
+  {
+    name: 'Elevación de piernas',
+    muscles: ['Abdomen', 'Flexores de cadera'],
+    steps: [
+      'Acuéstate boca arriba, con las piernas estiradas y las manos junto a la cadera.',
+      'Pega la zona lumbar al suelo y apriétala ahí todo el movimiento.',
+      'Sube las piernas juntas hasta que queden casi verticales.',
+      'Baja lento y para antes de que la espalda se despegue del suelo.',
+    ],
+    mistake: 'Arquear la espalda al bajar. Si te pasa, dobla las rodillas o baja menos.',
+    poses: [
+      {
+        label: 'Piernas abajo', view: 'side',
+        joints: {
+          head: [26, 171], neck: [40, 172], shoulder: [52, 172], elbow: [78, 186], hand: [105, 180],
+          hip: [98, 173], knee: [140, 167], ankle: [179, 174], toe: [184, 158],
+        },
+        gear: [
+        ],
+      },
+      {
+        label: 'Piernas arriba', view: 'side',
+        joints: {
+          head: [26, 171], neck: [40, 172], shoulder: [52, 172], elbow: [78, 186], hand: [105, 180],
+          hip: [98, 173], knee: [107, 132], ankle: [106, 92], toe: [90, 87],
+        },
+        gear: [
+        ],
+        arrow: [[165, 140], [140, 102]],
+      },
+    ],
+  },
+  {
+    name: 'Remo invertido',
+    muscles: ['Espalda media', 'Dorsales', 'Bíceps'],
+    steps: [
+      'Acuéstate bajo una barra fija a la altura de la cintura y tómala un poco más ancho que los hombros.',
+      'Estira el cuerpo con los talones apoyados: debe formar una línea recta.',
+      'Tira hasta acercar el pecho a la barra, juntando las escápulas.',
+      'Baja controlado hasta estirar los brazos.',
+    ],
+    mistake: 'Dejar caer la cadera. Revisa que la barra esté firme; si cuesta mucho, dobla las rodillas.',
+    poses: [
+      {
+        label: 'Brazos estirados', view: 'side',
+        joints: {
+          head: [34, 131], neck: [46, 136], shoulder: [60, 140], elbow: [59, 111], hand: [72, 86],
+          hip: [104, 154], knee: [146, 158], ankle: [181, 177], toe: [187, 160],
+        },
+        gear: [
+          { type: 'frame', points: [[72, 187], [72, 86]] },
+          { type: 'dumbbell', at: [72, 86] },
+        ],
+      },
+      {
+        label: 'Pecho a la barra', view: 'side',
+        joints: {
+          head: [48, 96], neck: [60, 103], shoulder: [73, 111], elbow: [94, 106], hand: [72, 86],
+          hip: [112, 135], knee: [151, 151], ankle: [181, 177], toe: [188, 161],
+        },
+        gear: [
+          { type: 'frame', points: [[72, 187], [72, 86]] },
+          { type: 'dumbbell', at: [72, 86] },
+        ],
+        arrow: [[150, 130], [150, 85]],
+      },
+    ],
+  },
 ];
 
 const guideFor = name => GUIDES.find(g => normName(g.name) === normName(name)) ?? null;
@@ -509,7 +776,10 @@ const head = j => [
 
 function sideBody(j) {
   return [
-    s('g', { class: 'far', transform: 'translate(7 -3)' }, leg(j.hip, j.knee, j.ankle, j.toe)),
+    // La pierna del fondo es la misma, corrida; salvo que la postura traiga la suya.
+    j.kneeFar
+      ? s('g', { class: 'far' }, leg(j.hip, j.kneeFar, j.ankleFar, j.toeFar))
+      : s('g', { class: 'far', transform: 'translate(7 -3)' }, leg(j.hip, j.knee, j.ankle, j.toe)),
     head(j),
     limb('shirt', [j.shoulder, j.hip], 23),
     leg(j.hip, j.knee, j.ankle, j.toe),

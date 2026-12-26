@@ -625,11 +625,12 @@ function stat(label, value, unit, signed = false) {
     h('div', { class: 'stat-value' }, txt, ' ', h('small', {}, unit)));
 }
 
-function niceTicks(min, max, count = 4) {
-  if (min === max) { const pad = Math.max(1, Math.abs(min) * 0.1); min -= pad; max += pad; }
-  const raw = (max - min) / count;
+// minStep = 1 para lo que se cuenta entero (repeticiones, segundos).
+function niceTicks(min, max, minStep = 0, count = 4) {
+  if (min === max) { const pad = Math.max(1, Math.abs(min) * 0.1); min = Math.max(0, min - pad); max += pad; }
+  const raw = Math.max((max - min) / count, minStep);
   const mag = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(st => st >= raw);
+  const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(st => st >= raw && (!minStep || Number.isInteger(st)));
   const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
   const ticks = [];
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(6));
@@ -641,7 +642,7 @@ function drawChart(box, pts, m, type) {
   const M = { l: 44, r: 20, t: 22, b: 28 };
   const iw = W - M.l - M.r, ih = H - M.t - M.b;
 
-  const ticks = niceTicks(Math.min(...pts.map(p => p.value)), Math.max(...pts.map(p => p.value)));
+  const ticks = niceTicks(Math.min(...pts.map(p => p.value)), Math.max(...pts.map(p => p.value)), m.unit === 'kg' ? 0 : 1);
   const y0 = ticks[0], y1 = ticks[ticks.length - 1];
   const ts = pts.map(p => new Date(p.date).getTime());
   const t0 = ts[0], t1 = ts[ts.length - 1];

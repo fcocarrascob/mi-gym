@@ -5,7 +5,8 @@ puros, sin dependencias ni paso de compilación.
 
 - **Entrenar**: series con kg y repeticiones, con lo que hiciste la última vez a la vista
   (en gris, como sugerencia). Al marcar ✓ parte el descanso.
-- **Guía**: el botón ⓘ muestra un esquema, los pasos y el error común de los 12 ejercicios que trae la app.
+- **Guía**: el botón ⓘ muestra un esquema, los pasos y el error común de los 20 ejercicios que trae la app.
+- **Categorías**: Peso propio (se mide en repeticiones o segundos, con lastre opcional) y Gimnasio.
 - **Repetir**: vuelve a empezar un entrenamiento terminado, con los mismos ejercicios y series.
 - **Rutinas**: guarda un entrenamiento del historial con nombre y empiézalo con un toque.
 - **Descanso**: cuenta regresiva con −15/+15 y Saltar. Suena al terminar.
