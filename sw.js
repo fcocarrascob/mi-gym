@@ -1,11 +1,13 @@
 // Service worker: guarda la app en el teléfono para que abra sin internet.
 // Estrategia: responde con lo guardado y, en paralelo, baja la versión nueva
 // para la próxima vez que se abra (así una actualización llega sola).
-const CACHE = 'mi-gym-v1';
+const CACHE = 'mi-gym-v2';
 const SHELL = [
   './',
   './index.html',
   './styles.css',
+  './workouts.js',
+  './guides.js',
   './app.js',
   './manifest.webmanifest',
   './icons/apple-touch-icon.png',
@@ -14,7 +16,8 @@ const SHELL = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
+  // 'reload' evita la caché HTTP: así nunca se mezclan archivos de dos versiones.
+  event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -29,12 +32,12 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  const network = fetch(req).then(async res => {
+  const network = fetch(req, { cache: 'no-cache' }).then(async res => {
     if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
     return res;
   });
 
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(cached => cached || network));
+    caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true })).then(cached => cached || network));
   event.waitUntil(network.then(() => {}, () => {}));
 });
