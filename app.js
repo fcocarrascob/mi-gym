@@ -2,41 +2,39 @@
 
 // Si una actualización quedó a medias y falta un archivo, no se sigue: abrir la app
 // como vacía haría que el próximo guardado borrara el historial.
-if (typeof withRoutines !== 'function' || typeof guideFor !== 'function') {
+if (typeof withRoutines !== 'function' || typeof withExercises !== 'function' || typeof guideFor !== 'function') {
   document.getElementById('app').textContent =
     'Actualización incompleta. Tus datos siguen guardados: conéctate a internet y vuelve a abrir la app.';
   navigator.serviceWorker?.register('sw.js').catch(() => {});
-  throw new Error('Actualización incompleta: falta workouts.js o guides.js');
+  throw new Error('Actualización incompleta: falta workouts.js, exercises.js o guides.js');
 }
 
 /* =========================================================
    Datos: todo vive en localStorage, en el propio teléfono.
    ========================================================= */
 const KEY = 'gym.v1';
-const DEFAULT_EXERCISES = [
-  'Press banca', 'Sentadilla', 'Peso muerto', 'Press militar', 'Remo con barra',
-  'Dominadas', 'Jalón al pecho', 'Prensa', 'Hip thrust', 'Curl de bíceps',
-  'Extensión de tríceps', 'Elevaciones laterales',
-];
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 function freshDb() {
-  return {
+  return withExercises({
     version: 1,
     settings: { restSec: 90 },
-    exercises: DEFAULT_EXERCISES.map(name => ({ id: uid(), name })),
+    exercises: [],
     sessions: [],
     routines: [],
     rest: null,
-  };
+  }, uid);
 }
 
 function load() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch { /* datos dañados: se parte de cero */ }
-  return isValidDb(d) ? withRoutines(d) : freshDb();
+  return isValidDb(d) ? upgrade(d) : freshDb();
 }
+
+// Completa lo que no traen los datos o respaldos de versiones anteriores.
+const upgrade = d => withExercises(withRoutines(d), uid);
 
 function isValidDb(d) {
   return d && d.version === 1 && Array.isArray(d.exercises) && Array.isArray(d.sessions) && d.settings;
@@ -45,10 +43,11 @@ function isValidDb(d) {
 let db = load();
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 
-const ui = { view: 'train', openHistory: null, progressEx: null, metric: 'max', showTable: false };
+const ui = { view: 'train', openHistory: null, progressEx: null, metric: 'max', cat: 'all', showTable: false };
 
 /* ---------- consultas ---------- */
 const exById = id => db.exercises.find(e => e.id === id);
+const typeOf = id => exById(id)?.type ?? 'weight';
 const activeSession = () => db.sessions.find(s => !s.end);
 const finishedSessions = () => db.sessions.filter(s => s.end).sort((a, b) => b.start.localeCompare(a.start));
 
@@ -60,19 +59,13 @@ function lastPerformance(exerciseId) {
   return null;
 }
 
-const volumeOf = s => s.entries.reduce((t, e) => t + e.sets.reduce((u, st) => u + st.kg * st.reps, 0), 0);
-const e1rm = (kg, reps) => kg * (1 + reps / 30); // fórmula de Epley
-
 /* ---------- formato ---------- */
-const nf = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
-const fmt = n => nf.format(n);
 const parseNum = v => {
   const n = parseFloat(String(v).replace(',', '.'));
   return Number.isFinite(n) ? n : NaN;
 };
 const fmtDate = iso => new Date(iso).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });
 const fmtShort = iso => new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short' });
-const fmtSets = sets => sets.map(st => `${fmt(st.kg)}×${st.reps}`).join(', ');
 const mmss = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 function hms(ms) {
   const t = Math.max(0, Math.floor(ms / 1000));
@@ -147,12 +140,32 @@ function openNameSheet(title, initial, onSave) {
   input.focus();
 }
 
-// Ficha con esquema y pasos. Los ejercicios propios no tienen guía.
-function guideButton(ex) {
-  if (!ex || !guideFor(ex.name)) return null;
+// Elige entre los tres tipos de ejercicio.
+function openTypeSheet(title, current, onPick) {
+  const close = openSheet([
+    h('h2', {}, title),
+    h('p', { class: 'muted type-note' }, '¿Cómo lo vas a anotar?'),
+    Object.entries(TYPES).map(([type, t]) => h('button', {
+      class: 'btn type-option', 'aria-pressed': String(type === current),
+      onclick: () => { close(); onPick(type); },
+    }, h('span', {}, t.label), h('small', {}, t.hint))),
+    h('button', { class: 'btn ghost', onclick: () => close() }, 'Cancelar'),
+  ]);
+}
+
+// Los de fábrica muestran su guía (ⓘ); los propios, el menú para cambiar el tipo (⋯).
+function exerciseButton(ex, onChange) {
+  if (!ex) return null;
+  if (!guideFor(ex.name)) {
+    return h('button', {
+      class: 'icon-btn guide-btn', 'aria-label': `Cambiar tipo de ${ex.name}`,
+      onclick: () => openTypeSheet(ex.name, ex.type, type => { ex.type = type; save(); onChange(); }),
+    }, '⋯');
+  }
   return h('button', { class: 'icon-btn guide-btn', 'aria-label': `Cómo se hace: ${ex.name}`, onclick: () => openGuide(ex) }, 'ⓘ');
 }
 
+// Ficha con esquema y pasos.
 function openGuide(ex) {
   const g = guideFor(ex.name);
   const close = openSheet([
@@ -306,10 +319,11 @@ function exerciseCard(sess, entry) {
   const ex = exById(entry.exerciseId);
   const last = lastPerformance(entry.exerciseId);
   const name = ex?.name ?? 'Ejercicio';
+  const type = typeOf(entry.exerciseId);
   return h('div', { class: 'card' },
     h('div', { class: 'ex-head' },
       h('h3', {}, name),
-      guideButton(ex),
+      exerciseButton(ex, render),
       h('button', {
         class: 'icon-btn', 'aria-label': `Quitar ${name}`,
         onclick: () => confirmDialog(`¿Quitar ${name} del entrenamiento?`, 'Quitar', () => {
@@ -317,21 +331,21 @@ function exerciseCard(sess, entry) {
           save(); render();
         }, true),
       }, '✕')),
-    h('p', { class: 'last' }, last ? `Última vez (${fmtShort(last.date)}): ${fmtSets(last.sets)}` : 'Primera vez con este ejercicio'),
-    h('div', { class: 'set-row head' }, h('span', {}, '#'), h('span', {}, 'kg'), h('span', {}, 'Reps'), h('span', {}), h('span', {})),
-    entry.sets.map((set, i) => setRow(entry, set, i, last)),
+    h('p', { class: 'last' }, last ? `Última vez (${fmtShort(last.date)}): ${fmtSets(last.sets, type)}` : 'Primera vez con este ejercicio'),
+    h('div', { class: 'set-row head' }, h('span', {}, '#'), h('span', {}, TYPES[type].kg), h('span', {}, TYPES[type].count), h('span', {}), h('span', {})),
+    entry.sets.map((set, i) => setRow(entry, set, i, last, TYPES[type])),
     h('button', { class: 'btn ghost', onclick: () => addSet(entry) }, '+ Serie'));
 }
 
-function setRow(entry, set, i, last) {
+function setRow(entry, set, i, last, type) {
   const prev = last ? (last.sets[i] ?? last.sets[last.sets.length - 1]) : null;
   const kg = h('input', {
-    type: 'text', inputmode: 'decimal', enterkeyhint: 'next', 'aria-label': `Serie ${i + 1}, kilos`,
+    type: 'text', inputmode: 'decimal', enterkeyhint: 'next', 'aria-label': `Serie ${i + 1}, ${type.kg}`,
     value: set.kg, placeholder: prev ? fmt(prev.kg) : '0',
     oninput: e => { set.kg = e.target.value; save(); },
   });
   const reps = h('input', {
-    type: 'text', inputmode: 'numeric', enterkeyhint: 'done', 'aria-label': `Serie ${i + 1}, repeticiones`,
+    type: 'text', inputmode: 'numeric', enterkeyhint: 'done', 'aria-label': `Serie ${i + 1}, ${type.count}`,
     value: set.reps, placeholder: prev ? String(prev.reps) : '—',
     oninput: e => { set.reps = e.target.value; save(); },
   });
@@ -340,7 +354,7 @@ function setRow(entry, set, i, last) {
     kg, reps,
     h('button', {
       class: 'check', 'aria-pressed': String(!!set.done), 'aria-label': `Marcar serie ${i + 1} como hecha`,
-      onclick: () => toggleDone(set, prev),
+      onclick: () => toggleDone(set, prev, type),
     }, '✓'),
     h('button', {
       class: 'del-set', 'aria-label': `Borrar serie ${i + 1}`,
@@ -348,13 +362,13 @@ function setRow(entry, set, i, last) {
     }, '✕'));
 }
 
-function toggleDone(set, prev) {
+function toggleDone(set, prev, type) {
   if (set.done) { set.done = false; save(); render(); return; }
   // Si dejó el campo vacío, se usa lo de la vez anterior (lo que se ve en gris).
   if (set.kg === '' && prev) set.kg = String(prev.kg);
   if (set.reps === '' && prev) set.reps = String(prev.reps);
   const reps = parseInt(set.reps, 10);
-  if (!(reps > 0)) { toast('Anota las repeticiones primero'); return; }
+  if (!(reps > 0)) { toast(type.missing); return; }
   if (set.kg !== '' && Number.isNaN(parseNum(set.kg))) { toast('El peso no es un número'); return; }
   set.done = true;
   save();
@@ -371,7 +385,11 @@ function addSet(entry) {
 function openPicker(sess) {
   const search = h('input', { type: 'search', placeholder: 'Buscar o crear ejercicio', 'aria-label': 'Buscar ejercicio' });
   const list = h('div', { class: 'pick-list' });
-  const close = openSheet([h('h2', {}, 'Agregar ejercicio'), search, list]);
+  const filter = h('div', { class: 'segmented pick-filter', role: 'group', 'aria-label': 'Categoría' },
+    Object.entries(CATEGORIES).map(([cat, label]) => h('button', {
+      'data-cat': cat, onclick: () => { ui.cat = cat; search.value = ''; fill(); },
+    }, label)));
+  const close = openSheet([h('h2', {}, 'Agregar ejercicio'), search, filter, list]);
 
   const add = ex => {
     sess.entries.push({ exerciseId: ex.id, sets: [{ kg: '', reps: '', done: false }] });
@@ -380,21 +398,24 @@ function openPicker(sess) {
 
   function fill() {
     const q = search.value.trim();
+    // Al escribir se busca en todo, para no duplicar algo que está en la otra categoría.
+    const cat = q ? 'all' : ui.cat;
+    filter.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
     const inSession = new Set(sess.entries.map(e => e.exerciseId));
     // Los más usados primero.
     const uses = {};
     for (const se of db.sessions) for (const e of se.entries) uses[e.exerciseId] = (uses[e.exerciseId] || 0) + 1;
     const matches = db.exercises
-      .filter(e => !inSession.has(e.id) && normName(e.name).includes(normName(q)))
+      .filter(e => !inSession.has(e.id) && (cat === 'all' || TYPES[e.type].cat === cat) && normName(e.name).includes(normName(q)))
       .sort((a, b) => (uses[b.id] || 0) - (uses[a.id] || 0) || a.name.localeCompare(b.name, 'es'));
     const exact = db.exercises.some(e => normName(e.name) === normName(q));
     const create = q && !exact ? h('button', {
       class: 'pick-item create',
-      onclick: () => { const ex = { id: uid(), name: q }; db.exercises.push(ex); add(ex); },
+      onclick: () => openTypeSheet(q, null, type => { const ex = { id: uid(), name: q, type }; db.exercises.push(ex); add(ex); }),
     }, `+ Crear «${q}»`) : null;
     list.replaceChildren(
       ...[create, ...matches.map(ex => h('div', { class: 'pick-row' },
-        h('button', { class: 'pick-item', onclick: () => add(ex) }, ex.name), guideButton(ex)))].filter(Boolean));
+        h('button', { class: 'pick-item', onclick: () => add(ex) }, ex.name), exerciseButton(ex, fill)))].filter(Boolean));
   }
   search.addEventListener('input', fill);
   fill();
@@ -421,7 +442,7 @@ function finishSession(sess) {
     ui.view = 'history';
     ui.openHistory = sess.id;
     render();
-    toast(`¡Bien! ${minutes(sess)} min · ${fmt(volumeOf(sess))} kg de volumen`);
+    toast(`¡Bien! ${minutes(sess)} min · ${summaryOf(sess, typeOf)}${volumeOf(sess, typeOf) > 0 ? ' de volumen' : ''}`);
   });
 }
 
@@ -519,10 +540,10 @@ function historyCard(sess) {
       onclick: () => { ui.openHistory = open ? null : sess.id; render(); },
     },
       h('span', { class: 'hist-date' }, fmtDate(sess.start)),
-      h('span', { class: 'hist-meta' }, `${minutes(sess)} min · ${fmt(volumeOf(sess))} kg`)),
+      h('span', { class: 'hist-meta' }, `${minutes(sess)} min · ${summaryOf(sess, typeOf)}`)),
     h('div', { class: 'hist-ex' }, sess.entries.map(e => exById(e.exerciseId)?.name ?? '—').join(' · ')),
     open ? h('div', { class: 'hist-detail' },
-      sess.entries.map(e => h('p', {}, h('b', {}, exById(e.exerciseId)?.name ?? '—'), ': ', fmtSets(e.sets))),
+      sess.entries.map(e => h('p', {}, h('b', {}, exById(e.exerciseId)?.name ?? '—'), ': ', fmtSets(e.sets, typeOf(e.exerciseId)))),
       h('button', { class: 'btn', onclick: () => beginFrom(itemsFromSession(sess)) }, 'Repetir'),
       h('button', { class: 'btn', onclick: () => saveAsRoutine(sess) }, 'Guardar como rutina'),
       h('button', {
@@ -535,17 +556,11 @@ function historyCard(sess) {
 }
 
 /* ---------------- Progreso ---------------- */
-const METRICS = {
-  max: { label: 'Peso máx.', title: 'Peso máximo por sesión', unit: 'kg', of: sets => Math.max(...sets.map(st => st.kg)) },
-  e1rm: { label: '1RM est.', title: '1RM estimado (Epley)', unit: 'kg', of: sets => Math.max(...sets.map(st => e1rm(st.kg, st.reps))) },
-  vol: { label: 'Volumen', title: 'Volumen por sesión (kg × reps)', unit: 'kg', of: sets => sets.reduce((t, st) => t + st.kg * st.reps, 0) },
-};
-
 function seriesFor(exerciseId, metric) {
   return finishedSessions().slice().reverse()
     .map(s => {
       const e = s.entries.find(x => x.exerciseId === exerciseId);
-      return e && e.sets.length ? { date: s.start, value: METRICS[metric].of(e.sets), sets: e.sets } : null;
+      return e && e.sets.length ? { date: s.start, value: metric.of(e.sets), sets: e.sets } : null;
     })
     .filter(Boolean);
 }
@@ -560,8 +575,11 @@ function viewProgress() {
   }
   if (!trained.includes(ui.progressEx)) ui.progressEx = trained[0]; // el más reciente
 
-  const m = METRICS[ui.metric];
-  const pts = seriesFor(ui.progressEx, ui.metric);
+  const type = typeOf(ui.progressEx);
+  const metrics = METRICS[type];
+  if (!Object.hasOwn(metrics, ui.metric)) ui.metric = Object.keys(metrics)[0];
+  const m = metrics[ui.metric];
+  const pts = seriesFor(ui.progressEx, m);
   const best = Math.max(...pts.map(p => p.value));
   const lastV = pts[pts.length - 1].value;
   const delta = lastV - pts[0].value;
@@ -576,7 +594,7 @@ function viewProgress() {
     h('h1', {}, 'Progreso'),
     h('label', { class: 'field' }, h('span', {}, 'Ejercicio'), select),
     h('div', { class: 'segmented', role: 'group', 'aria-label': 'Métrica' },
-      Object.entries(METRICS).map(([k, v]) => h('button', {
+      Object.entries(metrics).map(([k, v]) => h('button', {
         'aria-pressed': String(k === ui.metric),
         onclick: () => { ui.metric = k; render(); },
       }, v.label))),
@@ -593,10 +611,10 @@ function viewProgress() {
     ui.showTable ? h('div', { class: 'card' }, h('table', {},
       h('thead', {}, h('tr', {}, h('th', {}, 'Fecha'), h('th', {}, m.label), h('th', {}, 'Series'))),
       h('tbody', {}, pts.slice().reverse().map(p => h('tr', {},
-        h('td', {}, fmtShort(p.date)), h('td', {}, `${fmt(p.value)} ${m.unit}`), h('td', {}, fmtSets(p.sets))))))) : null);
+        h('td', {}, fmtShort(p.date)), h('td', {}, `${fmt(p.value)} ${m.unit}`), h('td', {}, fmtSets(p.sets, type))))))) : null);
 
   // El gráfico se dibuja al ancho real de la pantalla.
-  requestAnimationFrame(() => drawChart(chartBox, pts, m));
+  requestAnimationFrame(() => drawChart(chartBox, pts, m, type));
   return section;
 }
 
@@ -618,7 +636,7 @@ function niceTicks(min, max, count = 4) {
   return ticks;
 }
 
-function drawChart(box, pts, m) {
+function drawChart(box, pts, m, type) {
   const W = Math.max(280, box.clientWidth), H = 220;
   const M = { l: 44, r: 20, t: 22, b: 28 };
   const iw = W - M.l - M.r, ih = H - M.t - M.b;
@@ -674,7 +692,7 @@ function drawChart(box, pts, m) {
     tip.replaceChildren(
       h('div', { class: 'muted' }, fmtDate(p.date)),
       h('b', {}, `${fmt(p.value)} ${m.unit}`),
-      h('div', { class: 'muted' }, fmtSets(p.sets)));
+      h('div', { class: 'muted' }, fmtSets(p.sets, type)));
     tip.hidden = false;
     const scale = r.width / W;
     const left = Math.min(Math.max(p.px * scale, 70), r.width - 70);
@@ -760,7 +778,7 @@ async function importBackup(file) {
   if (!isValidDb(data)) { toast('Ese archivo no es un respaldo de Mi Gym'); return; }
   const n = data.sessions.filter(x => x.end).length;
   confirmDialog(`¿Reemplazar tus datos actuales por el respaldo (${n} entrenamientos)?`, 'Reemplazar', () => {
-    db = withRoutines(data); save(); render(); toast('Respaldo importado');
+    db = upgrade(data); save(); render(); toast('Respaldo importado');
   }, true);
 }
 

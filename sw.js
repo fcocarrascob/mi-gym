@@ -1,12 +1,13 @@
 // Service worker: guarda la app en el teléfono para que abra sin internet.
 // Estrategia: responde con lo guardado y, en paralelo, baja la versión nueva
 // para la próxima vez que se abra (así una actualización llega sola).
-const CACHE = 'mi-gym-v2';
+const CACHE = 'mi-gym-v3';
 const SHELL = [
   './',
   './index.html',
   './styles.css',
   './workouts.js',
+  './exercises.js',
   './guides.js',
   './app.js',
   './manifest.webmanifest',

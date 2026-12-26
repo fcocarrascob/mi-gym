@@ -30,7 +30,11 @@ const saved = JSON.stringify({
   sessions: [{ id: 's', start: '2026-12-20T10:00:00Z', end: '2026-12-20T11:00:00Z', entries: [{ exerciseId: 'a', sets: [{ kg: 80, reps: 5 }] }] }],
 });
 
-for (const [missing, files] of [['workouts.js', ['guides.js', 'app.js']], ['guides.js', ['workouts.js', 'app.js']]]) {
+for (const [missing, files] of [
+  ['workouts.js', ['exercises.js', 'guides.js', 'app.js']],
+  ['exercises.js', ['workouts.js', 'guides.js', 'app.js']],
+  ['guides.js', ['workouts.js', 'exercises.js', 'app.js']],
+]) {
   test(`actualización a medias, sin ${missing}: avisa, no parte de cero y pide la versión nueva`, () => {
     const b = browser({ 'gym.v1': saved });
     assert.throws(() => load(files, 'startSession()', b.globals), /incompleta/);
@@ -42,12 +46,14 @@ for (const [missing, files] of [['workouts.js', ['guides.js', 'app.js']], ['guid
 
 test('con todos los archivos conserva los datos anteriores a las rutinas', () => {
   const b = browser({ 'gym.v1': saved });
-  const db = load(['workouts.js', 'guides.js', 'app.js'], 'save(); db', b.globals);
+  const db = load(['workouts.js', 'exercises.js', 'guides.js', 'app.js'], 'save(); db', b.globals);
+  assert.equal(db.exercises.find(e => e.id === 'a').type, 'weight');
+  assert.equal(db.exercises.length, 20);
   assert.equal(db.sessions.length, 1);
   assert.equal(JSON.parse(b.store.get('gym.v1')).sessions[0].id, 's');
 });
 
 test('datos dañados: parte de cero', () => {
   const b = browser({ 'gym.v1': '{roto' });
-  assert.equal(load(['workouts.js', 'guides.js', 'app.js'], 'db.sessions.length', b.globals), 0);
+  assert.equal(load(['workouts.js', 'exercises.js', 'guides.js', 'app.js'], 'db.sessions.length', b.globals), 0);
 });

@@ -261,6 +261,13 @@ th { color: var(--text-2); font-weight: 500; font-size: 13px; }
   display: block; width: 100%; text-align: left; border: 0; background: transparent;
   padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 17px;
 }
+.segmented.pick-filter { background: var(--card-2); margin-bottom: 8px; flex: none; }
+.pick-filter button { min-height: 44px; }
+.pick-filter button[aria-pressed="true"] { background: #48484c; }
+.type-note { margin: 0 0 12px; }
+.type-option { text-align: left; }
+.type-option small { display: block; font-weight: 400; color: var(--text-2); }
+.type-option[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .pick-row { display: flex; border-bottom: 1px solid var(--line); }
 .pick-row .pick-item { flex: 1; min-width: 0; border-bottom: 0; }
 .pick-row .guide-btn { width: 60px; height: auto; }
