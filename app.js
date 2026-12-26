@@ -18,6 +18,7 @@ function freshDb() {
     settings: { restSec: 90 },
     exercises: DEFAULT_EXERCISES.map(name => ({ id: uid(), name })),
     sessions: [],
+    routines: [],
     rest: null,
   };
 }
@@ -25,7 +26,7 @@ function freshDb() {
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
-    if (isValidDb(d)) return d;
+    if (isValidDb(d)) return withRoutines(d);
   } catch { /* datos dañados: se parte de cero */ }
   return freshDb();
 }
@@ -155,7 +156,8 @@ function viewTrain() {
         ? h('div', { class: 'card' },
             h('div', { class: 'muted' }, 'Último entrenamiento'),
             h('div', { class: 'hist-date' }, fmtDate(last.start)),
-            h('div', { class: 'hist-ex' }, last.entries.map(e => exById(e.exerciseId)?.name ?? '—').join(' · ')))
+            h('div', { class: 'hist-ex' }, last.entries.map(e => exById(e.exerciseId)?.name ?? '—').join(' · ')),
+            h('button', { class: 'btn small card-action', onclick: () => beginFrom(itemsFromSession(last)) }, 'Repetir'))
         : h('p', { class: 'hint' }, 'Aún no hay entrenamientos guardados. Toca «Empezar» al llegar al gym.'));
   }
 
@@ -179,10 +181,27 @@ function viewTrain() {
 function startSession() {
   db.sessions.push({ id: uid(), start: new Date().toISOString(), end: null, entries: [] });
   save();
-  // Pide a Safari que no borre los datos por falta de uso.
-  navigator.storage?.persist?.().catch(() => {});
+  askPersist();
   render();
   openPicker(activeSession());
+}
+
+// Pide a Safari que no borre los datos por falta de uso.
+function askPersist() {
+  navigator.storage?.persist?.().catch(() => {});
+}
+
+// Empieza un entrenamiento con los ejercicios de otro (o de una rutina).
+// Las series van vacías: los valores de la última vez se ven en gris.
+function beginFrom(items) {
+  const result = startFrom(db, items, uid(), new Date().toISOString());
+  if (result === 'active') { toast('Ya tienes un entrenamiento en curso'); return; }
+  if (result === 'empty') { toast('Esos ejercicios ya no existen'); return; }
+  save();
+  askPersist();
+  ui.view = 'train';
+  render();
+  window.scrollTo(0, 0);
 }
 
 function exerciseCard(sess, entry) {
@@ -259,7 +278,6 @@ function openPicker(sess) {
     sess.entries.push({ exerciseId: ex.id, sets: [{ kg: '', reps: '', done: false }] });
     save(); close(); render();
   };
-  const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
   function fill() {
     const q = search.value.trim();
@@ -268,9 +286,9 @@ function openPicker(sess) {
     const uses = {};
     for (const se of db.sessions) for (const e of se.entries) uses[e.exerciseId] = (uses[e.exerciseId] || 0) + 1;
     const matches = db.exercises
-      .filter(e => !inSession.has(e.id) && norm(e.name).includes(norm(q)))
+      .filter(e => !inSession.has(e.id) && normName(e.name).includes(normName(q)))
       .sort((a, b) => (uses[b.id] || 0) - (uses[a.id] || 0) || a.name.localeCompare(b.name, 'es'));
-    const exact = db.exercises.some(e => norm(e.name) === norm(q));
+    const exact = db.exercises.some(e => normName(e.name) === normName(q));
     const create = q && !exact ? h('button', {
       class: 'pick-item create',
       onclick: () => { const ex = { id: uid(), name: q }; db.exercises.push(ex); add(ex); },
@@ -405,6 +423,7 @@ function historyCard(sess) {
     h('div', { class: 'hist-ex' }, sess.entries.map(e => exById(e.exerciseId)?.name ?? '—').join(' · ')),
     open ? h('div', { class: 'hist-detail' },
       sess.entries.map(e => h('p', {}, h('b', {}, exById(e.exerciseId)?.name ?? '—'), ': ', fmtSets(e.sets))),
+      h('button', { class: 'btn', onclick: () => beginFrom(itemsFromSession(sess)) }, 'Repetir'),
       h('button', {
         class: 'btn danger small',
         onclick: () => confirmDialog('¿Borrar este entrenamiento del historial?', 'Borrar', () => {
@@ -640,7 +659,7 @@ async function importBackup(file) {
   if (!isValidDb(data)) { toast('Ese archivo no es un respaldo de Mi Gym'); return; }
   const n = data.sessions.filter(x => x.end).length;
   confirmDialog(`¿Reemplazar tus datos actuales por el respaldo (${n} entrenamientos)?`, 'Reemplazar', () => {
-    db = data; save(); render(); toast('Respaldo importado');
+    db = withRoutines(data); save(); render(); toast('Respaldo importado');
   }, true);
 }
 

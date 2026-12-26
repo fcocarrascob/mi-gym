@@ -60,6 +60,7 @@ h3 { font-size: 17px; margin: 0; }
 .btn.ghost { background: transparent; color: var(--accent); padding: 10px; }
 .btn.danger { background: transparent; color: var(--danger); }
 .btn.small { display: inline-block; width: auto; padding: 8px 14px; font-size: 15px; }
+.btn.card-action { margin-top: 12px; min-height: 44px; }
 .icon-btn {
   border: 0; background: transparent; color: var(--text-2);
   width: 36px; height: 36px; border-radius: 10px; font-size: 16px;
