@@ -125,6 +125,21 @@ function confirmDialog(message, okLabel, onOk, danger = false) {
   ]);
 }
 
+// Pide un nombre. onSave(nombre) devuelve true si el panel debe cerrarse.
+function openNameSheet(title, initial, onSave) {
+  const input = h('input', {
+    type: 'text', class: 'name-input', maxlength: 60, enterkeyhint: 'done', autocomplete: 'off',
+    'aria-label': 'Nombre', placeholder: 'Por ejemplo, Día de pierna', value: initial,
+  });
+  const form = h('form', { onsubmit: e => { e.preventDefault(); if (onSave(input.value)) close(); } },
+    h('h2', {}, title),
+    input,
+    h('button', { class: 'btn primary', type: 'submit' }, 'Guardar'),
+    h('button', { class: 'btn', type: 'button', onclick: () => close() }, 'Cancelar'));
+  const close = openSheet(form);
+  input.focus();
+}
+
 /* =========================================================
    Render
    ========================================================= */
@@ -152,6 +167,7 @@ function viewTrain() {
     return h('section', {},
       h('h1', {}, 'Entrenar'),
       h('button', { class: 'btn primary big', onclick: startSession }, 'Empezar entrenamiento'),
+      db.routines.length ? [h('h2', {}, 'Rutinas'), db.routines.map(routineRow)] : null,
       last
         ? h('div', { class: 'card' },
             h('div', { class: 'muted' }, 'Último entrenamiento'),
@@ -176,6 +192,59 @@ function viewTrain() {
         save(); render();
       }, true),
     }, 'Descartar'));
+}
+
+const exNames = items => items.map(it => exById(it.exerciseId)?.name ?? '—').join(' · ');
+
+function routineRow(r) {
+  return h('div', { class: 'card routine' },
+    h('button', { class: 'routine-start', onclick: () => beginFrom(r.items) },
+      h('span', { class: 'routine-name' }, r.name),
+      h('span', { class: 'hist-ex' }, exNames(r.items))),
+    h('button', { class: 'icon-btn routine-more', 'aria-label': `Opciones de ${r.name}`, onclick: () => openRoutineMenu(r) }, '⋯'));
+}
+
+function openRoutineMenu(r) {
+  const close = openSheet([
+    h('h2', {}, r.name),
+    h('button', { class: 'btn', onclick: () => { close(); renameRoutineSheet(r); } }, 'Renombrar'),
+    h('button', {
+      class: 'btn danger',
+      onclick: () => {
+        close();
+        confirmDialog(`¿Borrar la rutina «${r.name}»? Tu historial no cambia.`, 'Borrar', () => {
+          db.routines = db.routines.filter(x => x !== r);
+          save(); render();
+        }, true);
+      },
+    }, 'Borrar'),
+    h('button', { class: 'btn', onclick: () => close() }, 'Cancelar'),
+  ]);
+}
+
+function renameRoutineSheet(r) {
+  openNameSheet('Renombrar rutina', r.name, name => {
+    const result = renameRoutine(db, r, name);
+    if (result === 'empty') { toast('Escribe un nombre'); return false; }
+    if (result === 'taken') { toast('Ya hay una rutina con ese nombre'); return false; }
+    save(); render();
+    return true;
+  });
+}
+
+function saveAsRoutine(sess) {
+  openNameSheet('Guardar como rutina', '', name => {
+    if (!name.trim()) { toast('Escribe un nombre'); return false; }
+    const store = () => {
+      putRoutine(db, name, itemsFromSession(sess), uid());
+      save(); render();
+      toast('Rutina guardada');
+    };
+    const existing = findRoutine(db, name);
+    if (existing) confirmDialog(`Ya existe la rutina «${existing.name}». ¿Reemplazarla?`, 'Reemplazar', store);
+    else store();
+    return true;
+  });
 }
 
 function startSession() {
@@ -424,6 +493,7 @@ function historyCard(sess) {
     open ? h('div', { class: 'hist-detail' },
       sess.entries.map(e => h('p', {}, h('b', {}, exById(e.exerciseId)?.name ?? '—'), ': ', fmtSets(e.sets))),
       h('button', { class: 'btn', onclick: () => beginFrom(itemsFromSession(sess)) }, 'Repetir'),
+      h('button', { class: 'btn', onclick: () => saveAsRoutine(sess) }, 'Guardar como rutina'),
       h('button', {
         class: 'btn danger small',
         onclick: () => confirmDialog('¿Borrar este entrenamiento del historial?', 'Borrar', () => {

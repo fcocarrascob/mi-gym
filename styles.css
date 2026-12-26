@@ -101,6 +101,13 @@ h3 { font-size: 17px; margin: 0; }
 .set-row.done .check { background: var(--done); color: #0b2e14; }
 .del-set { border: 0; background: transparent; color: #5c5c60; font-size: 14px; height: 44px; }
 
+/* Rutinas */
+.routine { display: flex; align-items: stretch; padding: 0; }
+.routine-start { flex: 1; min-width: 0; min-height: 64px; border: 0; background: none; text-align: left; padding: 14px 0 14px 14px; }
+.routine-start span { display: block; overflow-wrap: anywhere; }
+.routine-name { font-weight: 600; }
+.icon-btn.routine-more { width: 52px; height: auto; font-size: 22px; }
+
 /* Historial */
 .hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; background: none; border: 0; padding: 0; text-align: left; }
 .hist-date { font-weight: 600; text-transform: capitalize; }
@@ -222,7 +229,13 @@ th { color: var(--text-2); font-weight: 500; font-size: 13px; }
   padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 17px;
 }
 .pick-item.create { color: var(--accent); font-weight: 600; }
-.dialog-msg { margin: 0 0 16px; font-size: 17px; }
+.sheet .name-input {
+  width: 100%; padding: 12px 14px; border-radius: 12px; border: 0;
+  background: var(--card-2); font-size: 17px; margin-bottom: 12px;
+}
+.sheet .name-input:focus { outline: 2px solid var(--accent); }
+.sheet h2 { overflow-wrap: anywhere; }
+.dialog-msg { overflow-wrap: anywhere;  margin: 0 0 16px; font-size: 17px; }
 
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%);
