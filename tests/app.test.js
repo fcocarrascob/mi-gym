@@ -62,5 +62,5 @@ test('el eje de repeticiones y segundos usa enteros y no baja de cero', () => {
   const ticks = expr => Array.from(load(['workouts.js', 'exercises.js', 'guides.js', 'app.js'], expr, browser({}).globals));
   assert.deepEqual(ticks('niceTicks(8, 9, 1)'), [8, 9]);
   assert.equal(ticks('niceTicks(0, 0, 1)')[0], 0);
-  assert.ok(ticks('niceTicks(80, 82.5)').some(v => !Number.isInteger(v)));
+  assert.ok(ticks('niceTicks(80, 81)').some(v => !Number.isInteger(v)));
 });
