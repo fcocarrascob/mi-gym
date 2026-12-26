@@ -267,7 +267,7 @@ const GUIDES = [
       'Apoya toda la espalda y la cadera en el respaldo. Pies al ancho de los hombros, en el centro de la plataforma.',
       'Suelta los seguros con las piernas casi extendidas, sin trabar las rodillas.',
       'Baja controlado hasta que las rodillas queden cerca de los 90°.',
-      'Empuja con todo el pie hasta casi extender las piernas.',
+      'Empuja con todo el pie hasta casi extender las piernas. Al terminar, vuelve a poner los seguros antes de sacar los pies.',
     ],
     mistake: 'Bajar tanto que la cadera se despegue del respaldo, o trabar las rodillas arriba.',
     poses: [

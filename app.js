@@ -1,5 +1,14 @@
 'use strict';
 
+// Si una actualización quedó a medias y falta un archivo, no se sigue: abrir la app
+// como vacía haría que el próximo guardado borrara el historial.
+if (typeof withRoutines !== 'function' || typeof guideFor !== 'function') {
+  document.getElementById('app').textContent =
+    'Actualización incompleta. Tus datos siguen guardados: conéctate a internet y vuelve a abrir la app.';
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
+  throw new Error('Actualización incompleta: falta workouts.js o guides.js');
+}
+
 /* =========================================================
    Datos: todo vive en localStorage, en el propio teléfono.
    ========================================================= */
@@ -24,11 +33,9 @@ function freshDb() {
 }
 
 function load() {
-  try {
-    const d = JSON.parse(localStorage.getItem(KEY));
-    if (isValidDb(d)) return withRoutines(d);
-  } catch { /* datos dañados: se parte de cero */ }
-  return freshDb();
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch { /* datos dañados: se parte de cero */ }
+  return isValidDb(d) ? withRoutines(d) : freshDb();
 }
 
 function isValidDb(d) {
@@ -157,7 +164,8 @@ function openGuide(ex) {
         h('figure', {}, drawPose(p), h('figcaption', {}, `${i + 1}. ${p.label}`)))),
       h('p', { class: 'muted' }, `Músculos: ${g.muscles.join(', ')}`),
       h('ol', {}, g.steps.map(t => h('li', {}, t))),
-      h('p', { class: 'mistake' }, h('b', {}, 'Error común: '), g.mistake)),
+      h('p', { class: 'mistake' }, h('b', {}, 'Error común: '), g.mistake),
+      h('p', { class: 'muted guide-note' }, 'Orientación general de técnica. No reemplaza a un entrenador.')),
   ]);
 }
 

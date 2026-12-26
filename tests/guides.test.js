@@ -47,3 +47,7 @@ for (const g of GUIDES) {
     }
   });
 }
+
+test('la prensa termina volviendo a poner los seguros', () => {
+  assert.match(guideFor('Prensa').steps.at(-1), /seguros/);
+});

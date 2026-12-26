@@ -138,6 +138,7 @@ h3 + .guide-btn, .pick-row .guide-btn { color: var(--accent); }
 .pose .move { stroke: var(--accent); stroke-width: 5; }
 .guide ol { padding-left: 22px; margin: 12px 0; }
 .guide li { margin: 8px 0; padding-left: 4px; }
+.guide-note { font-size: 13px; margin: 12px 0 0; }
 .mistake { background: var(--card-2); border-radius: 12px; padding: 12px; margin: 0; }
 
 /* Historial */
